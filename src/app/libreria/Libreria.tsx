@@ -3,6 +3,7 @@ import { nuovoSchema, type Schema, type TipoSchema } from '../../core/modello.ts
 import { validaSchema } from '../../core/validazione.ts';
 import { copiaSchema, elencaSchemi, eliminaSchema, esportaJson, leggiSchema, salvaSchema, type VoceLibreria } from '../api.ts';
 import { Anteprima } from './Anteprima.tsx';
+import { DialogoNuovo } from './DialogoNuovo.tsx';
 
 interface Props {
   onApri: (id: string) => void;
@@ -13,6 +14,7 @@ const formatoData = new Intl.DateTimeFormat('it-IT', { dateStyle: 'medium', time
 export function Libreria({ onApri }: Props) {
   const [voci, setVoci] = useState<VoceLibreria[] | null>(null);
   const [errore, setErrore] = useState<string | null>(null);
+  const [nuovo, setNuovo] = useState<TipoSchema | null>(null);
   const importa = useRef<HTMLInputElement>(null);
 
   const aggiorna = useCallback(async () => {
@@ -37,9 +39,9 @@ export function Libreria({ onApri }: Props) {
     }
   }
 
-  const crea = (tipo: TipoSchema) =>
+  const crea = (tipo: TipoSchema, opzioni: { titolo: string; righe: number; colonne: number }) =>
     esegui(async () => {
-      const schema = nuovoSchema(tipo);
+      const schema = nuovoSchema(tipo, opzioni);
       await salvaSchema(schema);
       onApri(schema.id);
     });
@@ -76,10 +78,10 @@ export function Libreria({ onApri }: Props) {
       <div className="libreria-testata">
         <h2>I miei schemi</h2>
         <div className="azioni">
-          <button type="button" onClick={() => crea('cruciverba')}>
+          <button type="button" onClick={() => setNuovo('cruciverba')}>
             + Nuovo cruciverba
           </button>
-          <button type="button" onClick={() => crea('crucintarsio')}>
+          <button type="button" onClick={() => setNuovo('crucintarsio')}>
             + Nuovo crucintarsio
           </button>
           <button type="button" onClick={() => importa.current?.click()}>
@@ -98,6 +100,16 @@ export function Libreria({ onApri }: Props) {
           />
         </div>
       </div>
+      {nuovo && (
+        <DialogoNuovo
+          tipo={nuovo}
+          onCrea={(opzioni) => {
+            setNuovo(null);
+            void crea(nuovo, opzioni);
+          }}
+          onChiudi={() => setNuovo(null)}
+        />
+      )}
       {errore && (
         <p className="errore" role="alert">
           {errore}

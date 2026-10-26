@@ -689,3 +689,32 @@ button.primario:hover:not(:disabled) {
   column-count: 3;
   column-gap: 10mm;
 }
+
+.dialogo-nuovo {
+  width: min(420px, 92vw);
+  padding: 20px;
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.dialogo-nuovo::backdrop {
+  background: rgba(20, 20, 20, 0.45);
+}
+
+.dialogo-nuovo form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dialogo-nuovo h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.modelli {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

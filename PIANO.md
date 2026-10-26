@@ -135,20 +135,23 @@ definizioni conservano formattazione e colonne.
 
 ## Fasi di lavoro
 
-Si parte dal punto più rischioso, l'esportazione, e si arriva alla rifinitura.
+Si parte dal punto più rischioso, l'esportazione, e si arriva alla rifinitura. Al 26/10/2026 tutte
+le fasi sono completate; resta da provare l'app con schemi veri e i .docx in Google Docs.
 
 1. Prototipo .docx: tabella nativa e immagine vettoriale a confronto, con numerini, lettere,
    neri e celle nascoste, provate in OpenOffice e Google Docs. **Completata: si usa la tabella
    nativa.** Il codice è in `prototipo-docx/`.
-2. Scheletro del progetto (Vite, React, server Node) e file `avvia.bat`.
-3. Editor della griglia: dimensioni, stile, colori per celle bianche, fuori schema e nere.
-4. Numerazione automatica, simmetria, annulla e ripeti.
+2. Scheletro del progetto (Vite, React, server Node) e file `avvia.bat`. **Completata.**
+3. Editor della griglia: dimensioni, stile, colori per celle bianche, fuori schema e nere. **Completata.**
+4. Numerazione automatica, simmetria, annulla e ripeti. **Completata.**
 5. Modalità crucintarsio: rimozione celle fuori schema, ritaglio e avviso parole fantasma.
-6. Editor delle definizioni (Tiptap).
-7. Salvataggio e libreria degli schemi.
+   **Completata**: l'avviso segnala ogni quadrato 2×2 di celle bianche.
+6. Editor delle definizioni (Tiptap). **Completata.**
+7. Salvataggio e libreria degli schemi. **Completata**: i file sono in `Documenti\CruciMati\schemi`.
 8. Esportazione .docx completa con anteprima: schema vuoto, soluzione o entrambi, in verticale
-   o orizzontale.
-9. Rifinitura: scorciatoie da tastiera, test con schemi veri.
+   o orizzontale. **Completata**: se lo schema non entra nella pagina viene rimpicciolito.
+9. Rifinitura: scorciatoie da tastiera, test con schemi veri. **Completata** la parte tecnica;
+   le prove con schemi veri le fai tu usando l'app.
 
 ## Ambiente
 

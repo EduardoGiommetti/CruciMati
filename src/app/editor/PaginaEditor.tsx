@@ -42,6 +42,24 @@ export function PaginaEditor({ id, onApri }: Props) {
     [programma],
   );
 
+  // Ctrl+S salva subito (invece di salvare la pagina web), Ctrl+E apre l'esportazione.
+  const { salvaOra } = salvataggio;
+  useEffect(() => {
+    const tasto = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      const lettera = e.key.toLowerCase();
+      if (lettera === 's') {
+        e.preventDefault();
+        void salvaOra();
+      } else if (lettera === 'e') {
+        e.preventDefault();
+        setEsportazioneAperta(true);
+      }
+    };
+    window.addEventListener('keydown', tasto);
+    return () => window.removeEventListener('keydown', tasto);
+  }, [salvaOra]);
+
   async function salvaConNome() {
     if (!attuale) return;
     const titolo = window.prompt('Nome della copia', `${attuale.titolo} (copia)`);
@@ -76,7 +94,7 @@ export function PaginaEditor({ id, onApri }: Props) {
             <button type="button" onClick={() => esportaJson(attuale)}>
               Esporta .json
             </button>
-            <button type="button" className="primario" onClick={() => setEsportazioneAperta(true)}>
+            <button type="button" className="primario" onClick={() => setEsportazioneAperta(true)} title="Ctrl+E">
               Esporta .docx
             </button>
           </>

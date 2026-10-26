@@ -222,6 +222,8 @@ export function PannelloGriglia({ stato, modifica, invia }: Props) {
           <li>Maiusc + frecce o trascinamento: selezione</li>
           <li>Ctrl+C, Ctrl+X, Ctrl+V: copia, taglia, incolla</li>
           <li>Ctrl+Z, Ctrl+Y: annulla, ripeti</li>
+          <li>Ctrl+S: salva subito (salva comunque da solo)</li>
+          <li>Ctrl+E: esporta in .docx</li>
         </ul>
       </section>
     </aside>
