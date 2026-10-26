@@ -38,6 +38,8 @@ export type AzioneEditor =
   | { tipo: 'alternaStato'; p: Posizione }
   | { tipo: 'impostaStato'; stato: StatoCella }
   | { tipo: 'modifica'; modifica: (schema: Schema) => Schema; chiave?: string; cursore?: Posizione }
+  /** Cambia lo schema senza registrare un passo di annulla (le definizioni hanno il loro annulla). */
+  | { tipo: 'modificaFuoriCronologia'; modifica: (schema: Schema) => Schema }
   | { tipo: 'annulla' }
   | { tipo: 'ripeti' };
 
@@ -159,12 +161,16 @@ export function riduttoreEditor(stato: StatoEditor, azione: AzioneEditor): Stato
       return azione.cursore ? { ...nuovo, cursore: limitaPosizione(nuovo.schema, azione.cursore), ancora: null } : nuovo;
     }
 
+    case 'modificaFuoriCronologia':
+      return { ...stato, schema: azione.modifica(stato.schema) };
+
+    // Annulla e ripeti riguardano la griglia: le definizioni restano quelle attuali.
     case 'annulla': {
       const precedente = stato.passato.at(-1);
       if (!precedente) return stato;
       return {
         ...stato,
-        schema: precedente,
+        schema: { ...precedente, definizioni: stato.schema.definizioni },
         passato: stato.passato.slice(0, -1),
         futuro: [stato.schema, ...stato.futuro],
         ultimaChiave: null,
@@ -178,7 +184,7 @@ export function riduttoreEditor(stato: StatoEditor, azione: AzioneEditor): Stato
       if (!successivo) return stato;
       return {
         ...stato,
-        schema: successivo,
+        schema: { ...successivo, definizioni: stato.schema.definizioni },
         passato: [...stato.passato, stato.schema],
         futuro,
         ultimaChiave: null,

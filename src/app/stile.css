@@ -344,3 +344,100 @@ input[type='color'] {
   margin: 0;
   padding-left: 18px;
 }
+
+/* Definizioni */
+.definizioni {
+  margin: 0 24px 32px;
+}
+
+.definizioni-testata {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.definizioni h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.barra-testo {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  background: var(--superficie);
+  border: 1px solid var(--bordo);
+  border-radius: 8px 8px 0 0;
+}
+
+.barra-testo button {
+  min-width: 32px;
+  padding: 4px 8px;
+}
+
+.barra-testo .separatore {
+  width: 1px;
+  height: 22px;
+  margin: 0 4px;
+  background: var(--bordo);
+}
+
+.barra-testo .colonne {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.foglio {
+  padding: 20px 24px;
+  background: #fff;
+  border: 1px solid var(--bordo);
+  border-top: none;
+  border-radius: 0 0 8px 8px;
+}
+
+.testo-definizioni {
+  min-height: 160px;
+  outline: none;
+  font-family: Arial, sans-serif;
+  font-size: 11pt;
+  line-height: 1.15;
+}
+
+.colonne-2 .testo-definizioni {
+  column-count: 2;
+  column-gap: 1cm;
+}
+
+.colonne-3 .testo-definizioni {
+  column-count: 3;
+  column-gap: 1cm;
+}
+
+.testo-definizioni p,
+.testo-definizioni h2,
+.testo-definizioni h3 {
+  margin: 0 0 4px;
+}
+
+.testo-definizioni h2 {
+  font-size: 14pt;
+}
+
+.testo-definizioni h3 {
+  font-size: 12pt;
+}
+
+.testo-definizioni ul,
+.testo-definizioni ol {
+  margin: 0 0 4px;
+  padding-left: 24px;
+}

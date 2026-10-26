@@ -53,6 +53,18 @@ describe('editor', () => {
     expect(stato.futuro).toHaveLength(1);
   });
 
+  test('annullare una modifica della griglia non tocca le definizioni scritte dopo', () => {
+    const definizioni = { contenuto: { type: 'doc', content: [] }, colonne: 3 as const };
+    const stato = applica(
+      statoIniziale(schemaDa('cruciverba', ['___'])),
+      { tipo: 'scrivi', testo: 'a' },
+      { tipo: 'modificaFuoriCronologia', modifica: (s) => ({ ...s, definizioni }) },
+      { tipo: 'annulla' },
+    );
+    expect(disegnoDi(stato.schema)).toEqual(['___']);
+    expect(stato.schema.definizioni).toBe(definizioni);
+  });
+
   test('modifiche consecutive con la stessa chiave si annullano in un solo passo', () => {
     let stato = statoIniziale(schemaDa('cruciverba', ['___']));
     for (const latoMm of [11, 12, 13]) {

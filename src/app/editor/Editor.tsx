@@ -5,11 +5,11 @@ import { Griglia } from './Griglia.tsx';
 import { BarraStrumenti } from './BarraStrumenti.tsx';
 import { PannelloGriglia } from './PannelloGriglia.tsx';
 import { riduttoreEditor, selezione, statoIniziale } from './statoEditor.ts';
+import { EditorDefinizioni } from '../definizioni/EditorDefinizioni.tsx';
 
 interface Props {
   schemaIniziale: Schema;
   onCambia?: (schema: Schema) => void;
-  children?: (schema: Schema, modifica: (m: (s: Schema) => Schema, chiave?: string) => void) => React.ReactNode;
 }
 
 interface Appunti {
@@ -24,7 +24,7 @@ const FRECCE: Record<string, [number, number]> = {
   ArrowRight: [0, 1],
 };
 
-export function Editor({ schemaIniziale, onCambia, children }: Props) {
+export function Editor({ schemaIniziale, onCambia }: Props) {
   const [stato, invia] = useReducer(riduttoreEditor, schemaIniziale, statoIniziale);
   const [zoom, setZoom] = useState(1);
   const tastiera = useRef<HTMLInputElement>(null);
@@ -128,7 +128,10 @@ export function Editor({ schemaIniziale, onCambia, children }: Props) {
             onDoppioClic={(p) => invia({ tipo: 'alternaStato', p })}
           />
         </div>
-        {children?.(stato.schema, modifica)}
+        <EditorDefinizioni
+          schema={stato.schema}
+          onCambia={(m) => invia({ tipo: 'modificaFuoriCronologia', modifica: m })}
+        />
       </div>
       <PannelloGriglia stato={stato} modifica={modifica} invia={invia} />
     </div>
