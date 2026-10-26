@@ -1,0 +1,46 @@
+:root {
+  --sfondo: #f4f3ef;
+  --superficie: #ffffff;
+  --testo: #1f1f1f;
+  --testo-tenue: #66645e;
+  --bordo: #d6d3cc;
+  --accento: #2f5fb3;
+  --accento-tenue: #dbe6f8;
+  --pericolo: #b3261e;
+  font-family: system-ui, 'Segoe UI', Arial, sans-serif;
+  color: var(--testo);
+  background: var(--sfondo);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.testata {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 20px;
+  background: var(--superficie);
+  border-bottom: 1px solid var(--bordo);
+}
+
+.testata h1 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.contenuto {
+  flex: 1;
+  padding: 20px;
+}
