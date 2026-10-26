@@ -10,6 +10,7 @@ import {
   incollaBlocco,
   inserisciRiga,
   ridimensiona,
+  ritaglia,
 } from './operazioni.ts';
 import { celleDellaParola, numeriVisibili, paroleAContatto, paroleDiSchema } from './numerazione.ts';
 import { disegnoDi, schemaDa } from './test-utili.ts';
@@ -69,6 +70,16 @@ describe('operazioni sulle celle', () => {
     let schema = inserisciRiga(schemaDa('crucintarsio', ['ABC', 'DEF']), 1);
     schema = eliminaColonna(schema, 0);
     expect(disegnoDi(schema)).toEqual(['BC', '..', 'EF']);
+  });
+
+  test('ritaglia la griglia alla sagoma delle parole', () => {
+    const schema = schemaDa('crucintarsio', ['.....', '.AB..', '.C...', '.....']);
+    expect(disegnoDi(ritaglia(schema))).toEqual(['AB', 'C.']);
+  });
+
+  test('ritagliare una griglia senza parole non cambia niente', () => {
+    const schema = schemaDa('crucintarsio', ['...', '...']);
+    expect(ritaglia(schema)).toBe(schema);
   });
 
   test('copia e incolla un blocco, tagliando quello che esce dalla griglia', () => {

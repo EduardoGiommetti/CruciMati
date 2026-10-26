@@ -161,6 +161,38 @@ export function incollaBlocco(schema: Schema, p: Posizione, blocco: Cella[][]): 
   });
 }
 
+/** Il rettangolo più piccolo che contiene tutte le celle bianche e nere; null se non ce ne sono. */
+export function areaOccupata(schema: Schema): Rettangolo | null {
+  let alto = Infinity;
+  let basso = -1;
+  let sinistra = Infinity;
+  let destra = -1;
+  schema.celle.forEach((riga, r) =>
+    riga.forEach((cella, c) => {
+      if (cella.stato === 'fuori') return;
+      alto = Math.min(alto, r);
+      basso = Math.max(basso, r);
+      sinistra = Math.min(sinistra, c);
+      destra = Math.max(destra, c);
+    }),
+  );
+  if (basso < 0) return null;
+  return { riga: alto, colonna: sinistra, righe: basso - alto + 1, colonne: destra - sinistra + 1 };
+}
+
+/** Riduce la griglia all'area occupata, togliendo righe e colonne vuote ai bordi. */
+export function ritaglia(schema: Schema): Schema {
+  const area = areaOccupata(schema);
+  if (!area) return schema;
+  const righe = Math.max(area.righe, LIMITI.righeMin);
+  const colonne = Math.max(area.colonne, LIMITI.colonneMin);
+  if (righe === schema.righe && colonne === schema.colonne) return schema;
+  const celle = Array.from({ length: righe }, (_, i) =>
+    Array.from({ length: colonne }, (_, j) => schema.celle[area.riga + i]?.[area.colonna + j] ?? cellaVuota(schema.tipo)),
+  );
+  return { ...schema, righe, colonne, celle };
+}
+
 /** Svuota un rettangolo: le celle tornano allo stato iniziale del tipo di schema. */
 export function svuotaBlocco(schema: Schema, r: Rettangolo): Schema {
   return modificaCelle(schema, posizioniIn(r), () => cellaVuota(schema.tipo));

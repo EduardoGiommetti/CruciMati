@@ -12,6 +12,7 @@ import {
 } from '../../core/operazioni.ts';
 import { numeriAutomatici } from '../../core/numerazione.ts';
 import { CampoNumero } from '../componenti/CampoNumero.tsx';
+import { PannelloCrucintarsio } from './PannelloCrucintarsio.tsx';
 import { selezione, type AzioneEditor, type StatoEditor } from './statoEditor.ts';
 
 interface Props {
@@ -49,6 +50,10 @@ export function PannelloGriglia({ stato, modifica, invia }: Props) {
         </label>
         <p className="nota">{schema.tipo === 'cruciverba' ? 'Cruciverba' : 'Crucintarsio'}</p>
       </section>
+
+      {schema.tipo === 'crucintarsio' && (
+        <PannelloCrucintarsio schema={schema} modifica={modifica} onVai={(p) => invia({ tipo: 'seleziona', p })} />
+      )}
 
       <section>
         <h2>Griglia</h2>
