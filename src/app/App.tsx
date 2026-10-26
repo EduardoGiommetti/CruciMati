@@ -1,38 +1,36 @@
-import { useState } from 'react';
-import { nuovoSchema, type Schema, type TipoSchema } from '../core/modello.ts';
-import { Editor } from './editor/Editor.tsx';
+import { useEffect, useState } from 'react';
+import { Libreria } from './libreria/Libreria.tsx';
+import { PaginaEditor } from './editor/PaginaEditor.tsx';
+import { Testata } from './componenti/Testata.tsx';
+
+/** "#/schema/<id>" apre l'editor, tutto il resto la libreria: così ricaricare la pagina riapre lo stesso schema. */
+function idDaIndirizzo(): string | null {
+  const corrispondenza = window.location.hash.match(/^#\/schema\/([A-Za-z0-9-]+)$/);
+  return corrispondenza ? corrispondenza[1] : null;
+}
 
 export function App() {
-  const [schema, setSchema] = useState<Schema | null>(null);
+  const [id, setId] = useState(idDaIndirizzo);
 
-  const crea = (tipo: TipoSchema) => setSchema(nuovoSchema(tipo));
+  useEffect(() => {
+    const aggiorna = () => setId(idDaIndirizzo());
+    window.addEventListener('hashchange', aggiorna);
+    return () => window.removeEventListener('hashchange', aggiorna);
+  }, []);
+
+  const apri = (nuovo: string | null) => {
+    window.location.hash = nuovo ? `/schema/${nuovo}` : '/';
+  };
 
   return (
     <div className="app">
-      <header className="testata">
-        <h1>CruciMati</h1>
-        {schema && (
-          <button type="button" onClick={() => setSchema(null)}>
-            ← Indietro
-          </button>
-        )}
-      </header>
-      {schema ? (
-        <Editor key={schema.id} schemaIniziale={schema} />
+      {id ? (
+        <PaginaEditor key={id} id={id} onApri={apri} />
       ) : (
-        <main className="contenuto inizio">
-          <h2>Nuovo schema</h2>
-          <div className="scelte">
-            <button type="button" className="scelta" onClick={() => crea('cruciverba')}>
-              <strong>Cruciverba</strong>
-              <span>Griglia piena con caselle nere</span>
-            </button>
-            <button type="button" className="scelta" onClick={() => crea('crucintarsio')}>
-              <strong>Crucintarsio</strong>
-              <span>Parole incrociate su scacchiera libera</span>
-            </button>
-          </div>
-        </main>
+        <>
+          <Testata />
+          <Libreria onApri={apri} />
+        </>
       )}
     </div>
   );

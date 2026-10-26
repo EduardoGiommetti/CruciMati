@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "concurrently -k -n server,web \"node --watch server/index.ts\" \"vite\"",
+    "dev": "concurrently -k -n server,web \"node --watch server/index.ts --sviluppo\" \"vite\"",
     "build": "vite build",
     "start": "node server/index.ts",
     "test": "vitest run",
