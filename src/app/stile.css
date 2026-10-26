@@ -547,3 +547,145 @@ button.pericolo {
   font-size: 13px;
   padding: 4px 8px;
 }
+
+button.primario {
+  background: var(--accento);
+  border-color: var(--accento);
+  color: #fff;
+}
+
+button.primario:hover:not(:disabled) {
+  background: #264f96;
+}
+
+/* Esportazione */
+.dialogo-esporta {
+  width: min(1200px, 94vw);
+  height: min(860px, 92vh);
+  padding: 0;
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.dialogo-esporta[open] {
+  display: flex;
+}
+
+.dialogo-esporta::backdrop {
+  background: rgba(20, 20, 20, 0.45);
+}
+
+.esporta-opzioni {
+  width: 300px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  overflow-y: auto;
+  border-right: 1px solid var(--bordo);
+}
+
+.esporta-opzioni h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.scelta-gruppo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.scelta-gruppo legend {
+  margin-bottom: 4px;
+  font-size: 13px;
+  color: var(--testo-tenue);
+}
+
+.scelta-gruppo label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.esporta-pulsanti {
+  display: flex;
+  gap: 8px;
+}
+
+.avviso {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #fff6e0;
+  border: 1px solid #ecd28f;
+  font-size: 13px;
+}
+
+.esporta-anteprima {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  overflow: auto;
+  background: #e4e2dc;
+}
+
+.pagina-anteprima {
+  flex-shrink: 0;
+  zoom: 0.5;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+  font-family: Arial, sans-serif;
+  font-size: 11pt;
+}
+
+.pagina-anteprima h3 {
+  margin: 0 0 6mm;
+  font-size: 16pt;
+}
+
+.spazio-definizioni {
+  align-self: stretch;
+  margin-top: 6mm;
+}
+
+.anteprima-definizioni {
+  align-self: stretch;
+  line-height: 1.15;
+}
+
+.anteprima-definizioni p,
+.anteprima-definizioni h2,
+.anteprima-definizioni h3 {
+  margin: 0 0 1.4mm;
+}
+
+.anteprima-definizioni h2 {
+  font-size: 14pt;
+}
+
+.anteprima-definizioni h3 {
+  font-size: 12pt;
+}
+
+.anteprima-definizioni.colonne-2 {
+  column-count: 2;
+  column-gap: 10mm;
+}
+
+.anteprima-definizioni.colonne-3 {
+  column-count: 3;
+  column-gap: 10mm;
+}

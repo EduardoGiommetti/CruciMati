@@ -21,6 +21,7 @@ export function PaginaEditor({ id, onApri }: Props) {
   const [iniziale, setIniziale] = useState<Schema | null>(null);
   const [attuale, setAttuale] = useState<Schema | null>(null);
   const [errore, setErrore] = useState<string | null>(null);
+  const [esportazioneAperta, setEsportazioneAperta] = useState(false);
   const salvataggio = useSalvataggio();
 
   useEffect(() => {
@@ -75,6 +76,9 @@ export function PaginaEditor({ id, onApri }: Props) {
             <button type="button" onClick={() => esportaJson(attuale)}>
               Esporta .json
             </button>
+            <button type="button" className="primario" onClick={() => setEsportazioneAperta(true)}>
+              Esporta .docx
+            </button>
           </>
         )}
       </Testata>
@@ -88,7 +92,12 @@ export function PaginaEditor({ id, onApri }: Props) {
           </button>
         </main>
       ) : iniziale ? (
-        <Editor schemaIniziale={iniziale} onCambia={onCambia} />
+        <Editor
+          schemaIniziale={iniziale}
+          onCambia={onCambia}
+          esportazioneAperta={esportazioneAperta}
+          onChiudiEsportazione={() => setEsportazioneAperta(false)}
+        />
       ) : (
         <main className="contenuto">
           <p className="nota">Caricamento…</p>

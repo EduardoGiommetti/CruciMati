@@ -1,11 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { EditorContent, useEditor, useEditorState, type Editor as EditorTiptap } from '@tiptap/react';
-import StarterKit from '@tiptap/starter-kit';
-import { Color, FontFamily, FontSize, TextStyle } from '@tiptap/extension-text-style';
-import TextAlign from '@tiptap/extension-text-align';
 import { FONT_DISPONIBILI, type NodoRich, type Schema } from '../../core/modello.ts';
 import { definizioniPrecompilate, definizioniVuote } from '../../core/definizioni.ts';
-import { Interlinea } from './interlinea.ts';
+import { estensioniDefinizioni } from './estensioni.ts';
 
 interface Props {
   schema: Schema;
@@ -22,29 +19,12 @@ const ALLINEAMENTI = [
   { valore: 'justify', etichetta: '☰', titolo: 'Giustifica' },
 ];
 
-const estensioni = [
-  StarterKit.configure({
-    heading: { levels: [2, 3] },
-    code: false,
-    codeBlock: false,
-    blockquote: false,
-    horizontalRule: false,
-    link: false,
-  }),
-  TextStyle,
-  Color,
-  FontFamily,
-  FontSize,
-  TextAlign.configure({ types: ['heading', 'paragraph'] }),
-  Interlinea,
-];
-
 export function EditorDefinizioni({ schema, onCambia }: Props) {
   const contenuto = schema.definizioni.contenuto;
   const ultimoEmesso = useRef<NodoRich | null>(contenuto);
 
   const editor = useEditor({
-    extensions: estensioni,
+    extensions: estensioniDefinizioni,
     content: contenuto ?? '',
     editorProps: { attributes: { class: 'testo-definizioni', 'aria-label': 'Definizioni' } },
     onUpdate: ({ editor }) => {

@@ -6,10 +6,13 @@ import { BarraStrumenti } from './BarraStrumenti.tsx';
 import { PannelloGriglia } from './PannelloGriglia.tsx';
 import { riduttoreEditor, selezione, statoIniziale } from './statoEditor.ts';
 import { EditorDefinizioni } from '../definizioni/EditorDefinizioni.tsx';
+import { DialogoEsporta } from '../esporta/DialogoEsporta.tsx';
 
 interface Props {
   schemaIniziale: Schema;
   onCambia?: (schema: Schema) => void;
+  esportazioneAperta?: boolean;
+  onChiudiEsportazione?: () => void;
 }
 
 interface Appunti {
@@ -24,7 +27,7 @@ const FRECCE: Record<string, [number, number]> = {
   ArrowRight: [0, 1],
 };
 
-export function Editor({ schemaIniziale, onCambia }: Props) {
+export function Editor({ schemaIniziale, onCambia, esportazioneAperta, onChiudiEsportazione }: Props) {
   const [stato, invia] = useReducer(riduttoreEditor, schemaIniziale, statoIniziale);
   const [zoom, setZoom] = useState(1);
   const tastiera = useRef<HTMLInputElement>(null);
@@ -134,6 +137,16 @@ export function Editor({ schemaIniziale, onCambia }: Props) {
         />
       </div>
       <PannelloGriglia stato={stato} modifica={modifica} invia={invia} />
+      {esportazioneAperta && (
+        <DialogoEsporta
+          schema={stato.schema}
+          onCambia={(m) => invia({ tipo: 'modificaFuoriCronologia', modifica: m })}
+          onChiudi={() => {
+            onChiudiEsportazione?.();
+            focalizza();
+          }}
+        />
+      )}
     </div>
   );
 }

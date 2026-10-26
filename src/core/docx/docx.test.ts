@@ -1,0 +1,113 @@
+// @vitest-environment node
+import { Packer } from 'docx';
+import JSZip from 'jszip';
+import { describe, expect, test } from 'vitest';
+import type { NodoRich, Schema } from '../modello.ts';
+import { schemaDa } from '../test-utili.ts';
+import { documentoDocx } from './documento.ts';
+import { misurePagina } from './pagina.ts';
+
+async function xmlDi(schema: Schema): Promise<string> {
+  const zip = await JSZip.loadAsync(await Packer.toBuffer(documentoDocx(schema)));
+  return zip.file('word/document.xml')!.async('string');
+}
+
+function testi(xml: string): string[] {
+  return Array.from(xml.matchAll(/<w:t(?: [^>]*)?>([^<]*)<\/w:t>/g), (m) => m[1]);
+}
+
+const crucintarsio = () => {
+  const schema = schemaDa('crucintarsio', ['PANNA', 'E....', 'R....', 'C....', 'H....', 'É....']);
+  schema.titolo = 'Prova';
+  return schema;
+};
+
+describe('documento .docx', () => {
+  test('lo schema vuoto ha i numerini ma non le lettere', async () => {
+    const schema = { ...crucintarsio(), esportazione: { contenuto: 'vuoto' as const, fuori: 'nascoste' as const } };
+    const parole = testi(await xmlDi(schema));
+    expect(parole).toContain('Prova');
+    expect(parole).toContain('1');
+    expect(parole).not.toContain('P');
+  });
+
+  test('con "entrambi" ci sono schema vuoto, soluzione e definizioni su pagine diverse', async () => {
+    const schema: Schema = {
+      ...crucintarsio(),
+      esportazione: { contenuto: 'entrambi', fuori: 'nascoste' },
+      definizioni: {
+        colonne: 3,
+        contenuto: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Si monta sulle torte' }] }] },
+      },
+    };
+    const xml = await xmlDi(schema);
+    const parole = testi(xml);
+    expect(parole).toEqual(expect.arrayContaining(['Prova', 'Prova – soluzione', 'É', 'Si monta sulle torte']));
+    expect(xml).toContain('<w:pageBreakBefore/>');
+    expect(xml).toMatch(/<w:type w:val="nextPage"\/>.*<w:cols w:space="567" w:num="3"\/>/);
+  });
+
+  test('le celle fuori schema nascoste non hanno bordi, quelle grigie sì', async () => {
+    const nascoste = await xmlDi({ ...crucintarsio(), esportazione: { contenuto: 'vuoto', fuori: 'nascoste' } });
+    const grigie = await xmlDi({ ...crucintarsio(), esportazione: { contenuto: 'vuoto', fuori: 'grigie' } });
+    expect(nascoste).toContain('w:val="nil"');
+    expect(nascoste).not.toContain('w:fill="D9D9D9"');
+    expect(grigie).toContain('w:fill="D9D9D9"');
+  });
+
+  test('la fine della sezione dello schema sta in un paragrafo vuoto, non nella tabella', async () => {
+    const xml = await xmlDi(crucintarsio());
+    const primaSezione = xml.slice(0, xml.indexOf('<w:sectPr'));
+    expect(primaSezione.lastIndexOf('</w:tbl>')).toBeLessThan(primaSezione.lastIndexOf('<w:p>'));
+  });
+
+  test('i margini del numerino sono anche sulla tabella, per Google Docs', async () => {
+    const xml = await xmlDi(crucintarsio());
+    expect(xml).toMatch(/<w:tblCellMar><w:top w:type="dxa" w:w="70"\/>/);
+  });
+
+  test('converte grassetto, colore, dimensione ed elenchi numerati', async () => {
+    const contenuto: NodoRich = {
+      type: 'doc',
+      content: [
+        {
+          type: 'paragraph',
+          attrs: { textAlign: 'center', interlinea: '1.5' },
+          content: [
+            { type: 'text', text: 'ORIZZONTALI', marks: [{ type: 'bold' }] },
+            { type: 'text', text: ' rosso', marks: [{ type: 'textStyle', attrs: { color: '#cc0000', fontSize: '14pt' } }] },
+          ],
+        },
+        {
+          type: 'orderedList',
+          content: [{ type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'primo' }] }] }],
+        },
+      ],
+    };
+    const xml = await xmlDi({ ...crucintarsio(), definizioni: { contenuto, colonne: 1 } });
+    expect(xml).toContain('<w:jc w:val="center"/>');
+    expect(xml).toContain('w:line="360"');
+    expect(xml).toMatch(/<w:b\/>.*ORIZZONTALI/);
+    expect(xml).toMatch(/<w:color w:val="CC0000"\/>.*<w:sz w:val="28"\/>.* rosso/);
+    expect(xml).toMatch(/<w:numPr><w:ilvl w:val="0"\/><w:numId w:val="\d+"\/><\/w:numPr>.*primo/);
+  });
+});
+
+describe('misure della pagina', () => {
+  test('uno schema che entra nella pagina resta alle dimensioni scelte', () => {
+    expect(misurePagina(crucintarsio()).scala).toBe(1);
+  });
+
+  test('uno schema troppo largo viene rimpicciolito', () => {
+    const schema = schemaDa('cruciverba', [Array(30).fill('_').join(''), Array(30).fill('_').join('')]);
+    const misure = misurePagina(schema);
+    expect(misure.latoMm * 30).toBeLessThanOrEqual(misure.utileLarghezzaMm);
+    expect(misure.scala).toBeLessThan(1);
+  });
+
+  test('in orizzontale la pagina è più larga che alta', () => {
+    const schema = crucintarsio();
+    schema.pagina.orientamento = 'orizzontale';
+    expect(misurePagina(schema).paginaLarghezzaMm).toBe(297);
+  });
+});

@@ -4,6 +4,8 @@ import { PORTA } from './server/porta.ts';
 
 export default defineConfig({
   plugins: [react()],
+  // L'app gira in locale: un unico file grande si carica comunque all'istante.
+  build: { chunkSizeWarningLimit: 2000 },
   server: {
     proxy: { '/api': `http://127.0.0.1:${PORTA}` },
   },
