@@ -21,7 +21,7 @@ body {
 }
 
 .app {
-  min-height: 100vh;
+  height: 100vh;
   display: flex;
   flex-direction: column;
 }
@@ -43,4 +43,285 @@ body {
 .contenuto {
   flex: 1;
   padding: 20px;
+}
+
+button {
+  font: inherit;
+  padding: 5px 10px;
+  border: 1px solid var(--bordo);
+  border-radius: 6px;
+  background: var(--superficie);
+  color: var(--testo);
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--accento);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+button.attivo {
+  background: var(--accento-tenue);
+  border-color: var(--accento);
+}
+
+button.link {
+  border: none;
+  padding: 0;
+  background: none;
+  color: var(--accento);
+  text-decoration: underline;
+}
+
+input,
+select {
+  font: inherit;
+  padding: 4px 6px;
+  border: 1px solid var(--bordo);
+  border-radius: 6px;
+  background: var(--superficie);
+  color: var(--testo);
+  min-width: 0;
+}
+
+input[type='color'] {
+  padding: 1px;
+  height: 30px;
+}
+
+/* Inizio */
+.inizio h2 {
+  margin-top: 0;
+}
+
+.scelte {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.scelta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  width: 260px;
+  padding: 18px;
+  text-align: left;
+}
+
+.scelta strong {
+  font-size: 18px;
+}
+
+.scelta span {
+  color: var(--testo-tenue);
+}
+
+/* Editor */
+.editor {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.editor-centro {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.barra-strumenti {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 8px 16px;
+  background: var(--superficie);
+  border-bottom: 1px solid var(--bordo);
+}
+
+.barra-strumenti .gruppo {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.campione {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  border: 1px solid #000;
+  vertical-align: -1px;
+}
+
+.campione-bianca {
+  background: #fff;
+}
+
+.campione-nera {
+  background: #000;
+}
+
+.interruttore {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+}
+
+.valore-zoom {
+  min-width: 44px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.area-griglia {
+  position: relative;
+  overflow: auto;
+  padding: 24px;
+}
+
+.tastiera-nascosta {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+}
+
+.griglia {
+  display: block;
+  margin: 0 auto;
+  user-select: none;
+  touch-action: none;
+  cursor: cell;
+}
+
+.griglia .numerino,
+.griglia .lettera {
+  pointer-events: none;
+  fill: #000;
+}
+
+.griglia .evidenzia-parola {
+  fill: rgba(47, 95, 179, 0.14);
+  pointer-events: none;
+}
+
+.griglia .evidenzia-selezione {
+  fill: rgba(47, 95, 179, 0.28);
+  pointer-events: none;
+}
+
+.griglia .cursore {
+  fill: none;
+  stroke: var(--accento);
+  pointer-events: none;
+}
+
+.griglia .avviso-contatto {
+  fill: none;
+  stroke: var(--pericolo);
+  stroke-width: 3;
+  stroke-dasharray: 6 4;
+  pointer-events: none;
+}
+
+/* Pannello */
+.pannello {
+  width: 320px;
+  flex-shrink: 0;
+  overflow-y: auto;
+  padding: 4px 16px 16px;
+  background: var(--superficie);
+  border-left: 1px solid var(--bordo);
+}
+
+.pannello section {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--bordo);
+}
+
+.pannello section:last-child {
+  border-bottom: none;
+}
+
+.pannello h2 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--testo-tenue);
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 13px;
+}
+
+.campo > span {
+  color: var(--testo-tenue);
+}
+
+.campo-largo {
+  width: 100%;
+}
+
+.campi-affiancati {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.pulsanti-griglia {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.pulsanti-griglia button {
+  font-size: 13px;
+}
+
+.nota {
+  margin: 4px 0;
+  font-size: 13px;
+  color: var(--testo-tenue);
+}
+
+.sfondi {
+  display: flex;
+  gap: 6px;
+}
+
+.sfondo {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 4px;
+}
+
+.sfondo.attivo {
+  outline: 2px solid var(--accento);
+  outline-offset: 1px;
+}
+
+.aiuto ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  color: var(--testo-tenue);
 }
