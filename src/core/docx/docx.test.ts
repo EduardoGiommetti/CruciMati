@@ -3,6 +3,7 @@ import { Packer } from 'docx';
 import JSZip from 'jszip';
 import { describe, expect, test } from 'vitest';
 import type { NodoRich, Schema } from '../modello.ts';
+import { definizioniPrecompilate } from '../definizioni.ts';
 import { schemaDa } from '../test-utili.ts';
 import { documentoDocx } from './documento.ts';
 import { misurePagina } from './pagina.ts';
@@ -90,6 +91,19 @@ describe('documento .docx', () => {
     expect(xml).toMatch(/<w:b\/>.*ORIZZONTALI/);
     expect(xml).toMatch(/<w:color w:val="CC0000"\/>.*<w:sz w:val="28"\/>.* rosso/);
     expect(xml).toMatch(/<w:numPr><w:ilvl w:val="0"\/><w:numId w:val="\d+"\/><\/w:numPr>.*primo/);
+  });
+
+  test('le definizioni precompilate del crucintarsio escono come elenchi puntati', async () => {
+    const schema = crucintarsio();
+    const xml = await xmlDi({ ...schema, definizioni: { contenuto: definizioniPrecompilate(schema), colonne: 1 } });
+    const zip = await JSZip.loadAsync(await Packer.toBuffer(documentoDocx(schema)));
+    const numerazioni = await zip.file('word/numbering.xml')!.async('string');
+    expect(numerazioni).toContain('<w:lvlText w:val="•"/>');
+    expect(testi(xml)).toEqual(expect.arrayContaining(['ORIZZONTALI', 'VERTICALI', '1.']));
+    // Le due voci "1." (PANNA e PERCHÉ) sono punti di un elenco.
+    const paragrafi = xml.match(/<w:p>.*?<\/w:p>/g) ?? [];
+    const voci = paragrafi.filter((p) => p.includes('<w:numPr>') && testi(p).includes('1.'));
+    expect(voci).toHaveLength(2);
   });
 });
 

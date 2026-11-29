@@ -98,8 +98,8 @@ Un editor stile Word, sotto lo schema.
 - Font, dimensione, grassetto, corsivo, sottolineato, colore.
 - Elenchi puntati e numerati, allineamento, interlinea.
 - Incolonnamento a 1, 2 o 3 colonne.
-- Cruciverba: intestazioni "Orizzontali" e "Verticali". Crucintarsio: un'unica lista numerata
-  da 1 a N; se due parole condividono il numero si scrive `1 →` e `1 ↓`.
+- Intestazioni "Orizzontali" e "Verticali". Nel crucintarsio ogni sezione è un elenco puntato
+  con i soli numeri delle parole in quella direzione; una sezione senza parole non compare.
 - Opzionale: elenco definizioni precompilato dai numerini della griglia.
 
 ## Salvataggio
