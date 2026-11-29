@@ -2,3 +2,11 @@ node_modules/
 dist/
 prototipo-docx/output/
 dati-sviluppo/
+coverage/
+*.tsbuildinfo
+*.log
+.env
+.env.*
+.claude/settings.local.json
+Thumbs.db
+desktop.ini
