@@ -18,6 +18,7 @@ function cella(valore: unknown, tipo: Schema['tipo']): Cella {
     carattere: typeof c.carattere === 'string' ? c.carattere : '',
     numeroManuale: typeof c.numeroManuale === 'number' ? c.numeroManuale : null,
     sfondo: typeof c.sfondo === 'string' ? c.sfondo : null,
+    coloreLettera: typeof c.coloreLettera === 'string' ? c.coloreLettera : null,
   };
 }
 

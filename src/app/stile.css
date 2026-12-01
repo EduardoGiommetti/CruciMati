@@ -235,7 +235,6 @@ input[type='color'] {
 .griglia .numerino,
 .griglia .lettera {
   pointer-events: none;
-  fill: #000;
 }
 
 .griglia .evidenzia-parola {
@@ -369,6 +368,18 @@ input[type='color'] {
   height: 26px;
   padding: 0;
   border-radius: 4px;
+}
+
+.sfondo.colore-lettera {
+  background: #fff;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.sfondi input[type='color'] {
+  width: 32px;
+  height: 26px;
+  padding: 0 2px;
 }
 
 .sfondo.attivo {

@@ -12,6 +12,8 @@ export interface Cella {
   numeroManuale: number | null;
   /** Colore di sfondo di una cella bianca (es. "#FFF2CC"), null = bianco. */
   sfondo: string | null;
+  /** Colore della lettera di questa cella, null = quello delle lettere dello schema. */
+  coloreLettera: string | null;
 }
 
 export interface StileGriglia {
@@ -22,6 +24,12 @@ export interface StileGriglia {
   numeroPt: number;
   /** Colore delle celle fuori schema nell'editor e nell'export "grigie". */
   coloreFuori: string;
+  /** false = nessun numerino nello schema (editor, anteprima ed export). */
+  numerini: boolean;
+  coloreLettere: string;
+  coloreNumerini: string;
+  coloreLinee: string;
+  coloreNere: string;
 }
 
 /** Nodo rich text nel formato JSON di Tiptap/ProseMirror. */
@@ -62,6 +70,11 @@ export const stileIniziale: StileGriglia = {
   letteraPt: 16,
   numeroPt: 6,
   coloreFuori: '#D9D9D9',
+  numerini: true,
+  coloreLettere: '#000000',
+  coloreNumerini: '#000000',
+  coloreLinee: '#000000',
+  coloreNere: '#000000',
 };
 
 /** Stato di una cella nuova: il cruciverba parte tutto bianco, il crucintarsio tutto fuori schema. */
@@ -70,7 +83,7 @@ export function statoIniziale(tipo: TipoSchema): StatoCella {
 }
 
 export function cellaVuota(tipo: TipoSchema): Cella {
-  return { stato: statoIniziale(tipo), carattere: '', numeroManuale: null, sfondo: null };
+  return { stato: statoIniziale(tipo), carattere: '', numeroManuale: null, sfondo: null, coloreLettera: null };
 }
 
 export function grigliaVuota(tipo: TipoSchema, righe: number, colonne: number): Cella[][] {

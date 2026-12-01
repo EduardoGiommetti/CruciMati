@@ -45,16 +45,16 @@ export function tabellaSchema(schema: Schema, opzioni: OpzioniTabella): Table {
   const lato = Math.round(opzioni.latoMm * TWIP_PER_MM);
   const numeroPt = stile.numeroPt * opzioni.scala;
   const letteraPt = stile.letteraPt * opzioni.scala;
-  const bordo = { style: BorderStyle.SINGLE, size: Math.max(2, Math.round(stile.bordoPt * opzioni.scala * 8)), color: '000000' };
+  const bordo = { style: BorderStyle.SINGLE, size: Math.max(2, Math.round(stile.bordoPt * opzioni.scala * 8)), color: hex(stile.coloreLinee) };
   const nessuno = { style: BorderStyle.NIL, size: 0, color: 'auto' };
   const rigaNumero = Math.round(numeroPt * 1.15 * 20);
   // La riga della lettera non deve superare lo spazio rimasto, o la riga ad altezza fissa la taglia.
   const rigaLettera = Math.max(20, Math.min(Math.round(letteraPt * 1.15 * 20), lato - MARGINE_ALTO - rigaNumero - 20));
-  const numeri = numeriVisibili(schema);
+  const numeri = stile.numerini ? numeriVisibili(schema) : null;
 
   const visibile = (cella: Cella | undefined) => !!cella && (cella.stato !== 'fuori' || opzioni.fuori !== 'nascoste');
   const riempimento = (cella: Cella): string | null => {
-    if (cella.stato === 'nera') return '000000';
+    if (cella.stato === 'nera') return hex(stile.coloreNere);
     if (cella.stato === 'fuori') return opzioni.fuori === 'grigie' ? hex(stile.coloreFuori) : null;
     return cella.sfondo ? hex(cella.sfondo) : null;
   };
@@ -76,7 +76,7 @@ export function tabellaSchema(schema: Schema, opzioni: OpzioniTabella): Table {
           const bordoVerso = (dr: number, dc: number) =>
             mostra || visibile(schema.celle[r + dr]?.[c + dc]) ? bordo : nessuno;
           const fill = mostra ? riempimento(cella) : null;
-          const numero = numeri[r][c];
+          const numero = numeri?.[r][c];
           return new TableCell({
             width: { size: lato, type: WidthType.DXA },
             verticalAlign: VerticalAlignTable.TOP,
@@ -88,7 +88,14 @@ export function tabellaSchema(schema: Schema, opzioni: OpzioniTabella): Table {
                 ? [
                     new Paragraph({
                       spacing: { before: 0, after: 0, line: rigaNumero, lineRule: LineRuleType.EXACT },
-                      children: [new TextRun({ text: numero ? String(numero) : '', size: mezziPunti(numeroPt), font: stile.font })],
+                      children: [
+                        new TextRun({
+                          text: numero ? String(numero) : '',
+                          size: mezziPunti(numeroPt),
+                          font: stile.font,
+                          color: hex(stile.coloreNumerini),
+                        }),
+                      ],
                     }),
                     new Paragraph({
                       alignment: AlignmentType.CENTER,
@@ -98,6 +105,7 @@ export function tabellaSchema(schema: Schema, opzioni: OpzioniTabella): Table {
                           text: opzioni.conLettere ? cella.carattere : '',
                           size: mezziPunti(letteraPt),
                           font: stile.font,
+                          color: hex(cella.coloreLettera ?? stile.coloreLettere),
                         }),
                       ],
                     }),

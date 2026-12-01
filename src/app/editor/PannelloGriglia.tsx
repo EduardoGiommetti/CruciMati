@@ -1,8 +1,9 @@
-import { FONT_DISPONIBILI, LIMITI, type Schema } from '../../core/modello.ts';
+import { FONT_DISPONIBILI, LIMITI, stileIniziale, type Schema, type StileGriglia } from '../../core/modello.ts';
 import {
   aggiornaStile,
   eliminaColonna,
   eliminaRiga,
+  impostaColoreLettera,
   impostaNumeroManuale,
   impostaSfondo,
   inserisciColonna,
@@ -31,12 +32,49 @@ const SFONDI = [
   { nome: 'Grigio', colore: '#EDEDED' },
 ];
 
+const COLORI_LETTERA = [
+  { nome: 'Schema', colore: null },
+  { nome: 'Rosso', colore: '#C00000' },
+  { nome: 'Blu', colore: '#0070C0' },
+  { nome: 'Verde', colore: '#00B050' },
+  { nome: 'Arancione', colore: '#ED7D31' },
+  { nome: 'Viola', colore: '#7030A0' },
+];
+
+type ChiaveColore = 'coloreFuori' | 'coloreLettere' | 'coloreNumerini' | 'coloreLinee' | 'coloreNere';
+const CHIAVI_COLORE = ['coloreLettere', 'coloreNumerini', 'coloreLinee', 'coloreNere'] as const;
+
+function CampoColore({
+  etichetta,
+  chiave,
+  stile,
+  modifica,
+}: {
+  etichetta: string;
+  chiave: ChiaveColore;
+  stile: StileGriglia;
+  modifica: Props['modifica'];
+}) {
+  return (
+    <label className="campo">
+      <span>{etichetta}</span>
+      <input
+        type="color"
+        value={stile[chiave]}
+        onChange={(e) => modifica((s) => aggiornaStile(s, { [chiave]: e.target.value.toUpperCase() }), chiave)}
+      />
+    </label>
+  );
+}
+
 export function PannelloGriglia({ stato, modifica, invia }: Props) {
   const { schema, cursore } = stato;
   const { stile } = schema;
   const cella = schema.celle[cursore.riga][cursore.colonna];
   const automatico = numeriAutomatici(schema)[cursore.riga][cursore.colonna];
   const [compresso, setCompresso] = usePreferenza('crucimati.impostazioniCompresse', false);
+  const coloraLettere = (colore: string | null, chiave?: string) =>
+    modifica((s) => impostaColoreLettera(s, posizioniIn(selezione(stato)), colore), chiave);
 
   if (compresso) {
     return (
@@ -145,15 +183,37 @@ export function PannelloGriglia({ stato, modifica, invia }: Props) {
               ))}
             </select>
           </label>
-          <label className="campo">
-            <span>Colore fuori schema</span>
-            <input
-              type="color"
-              value={stile.coloreFuori}
-              onChange={(e) => modifica((s) => aggiornaStile(s, { coloreFuori: e.target.value.toUpperCase() }), 'coloreFuori')}
-            />
-          </label>
+          <CampoColore etichetta="Colore fuori schema" chiave="coloreFuori" stile={stile} modifica={modifica} />
         </div>
+        <label className="spunta">
+          <input
+            type="checkbox"
+            checked={stile.numerini}
+            onChange={(e) => modifica((s) => aggiornaStile(s, { numerini: e.target.checked }))}
+          />
+          Mostra i numerini
+        </label>
+      </section>
+
+      <section>
+        <h2>Colori</h2>
+        <div className="campi-affiancati">
+          <CampoColore etichetta="Lettere" chiave="coloreLettere" stile={stile} modifica={modifica} />
+          <CampoColore etichetta="Numerini" chiave="coloreNumerini" stile={stile} modifica={modifica} />
+          <CampoColore etichetta="Linee" chiave="coloreLinee" stile={stile} modifica={modifica} />
+          {schema.tipo === 'cruciverba' && (
+            <CampoColore etichetta="Caselle nere" chiave="coloreNere" stile={stile} modifica={modifica} />
+          )}
+        </div>
+        <button
+          type="button"
+          disabled={CHIAVI_COLORE.every((k) => stile[k] === stileIniziale[k])}
+          onClick={() =>
+            modifica((s) => aggiornaStile(s, Object.fromEntries(CHIAVI_COLORE.map((k) => [k, stileIniziale[k]]))))
+          }
+        >
+          Ripristina il nero
+        </button>
       </section>
 
       <section>
@@ -212,7 +272,10 @@ export function PannelloGriglia({ stato, modifica, invia }: Props) {
                 </button>
               </div>
             </div>
-            <p className="nota">Vuoto = numero automatico, 0 = nessun numero.</p>
+            <p className="nota">
+              Vuoto = numero automatico, 0 = nessun numero.
+              {!stile.numerini && ' Ora i numerini sono nascosti in tutto lo schema.'}
+            </p>
             <div className="campo campo-largo">
               <span>Sfondo</span>
               <div className="sfondi">
@@ -229,6 +292,32 @@ export function PannelloGriglia({ stato, modifica, invia }: Props) {
                 ))}
               </div>
             </div>
+            <div className="campo campo-largo">
+              <span>Colore lettera</span>
+              <div className="sfondi">
+                {COLORI_LETTERA.map((c) => (
+                  <button
+                    key={c.nome}
+                    type="button"
+                    title={c.nome}
+                    aria-label={`Lettera ${c.nome.toLowerCase()}`}
+                    className={`sfondo colore-lettera ${cella.coloreLettera === c.colore ? 'attivo' : ''}`}
+                    style={{ color: c.colore ?? stile.coloreLettere }}
+                    onClick={() => coloraLettere(c.colore)}
+                  >
+                    A
+                  </button>
+                ))}
+                <input
+                  type="color"
+                  title="Altro colore"
+                  aria-label="Altro colore della lettera"
+                  value={cella.coloreLettera ?? stile.coloreLettere}
+                  onChange={(e) => coloraLettere(e.target.value.toUpperCase(), 'coloreLettera')}
+                />
+              </div>
+            </div>
+            <p className="nota">Vale per tutte le celle selezionate. «Schema» usa il colore scelto in Colori.</p>
           </>
         ) : (
           <p className="nota">

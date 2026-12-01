@@ -10,9 +10,9 @@ export function schemaDa(tipo: TipoSchema, disegno: string[]): Schema {
   const schema = nuovoSchema(tipo, { righe, colonne, id: 'test', adesso: new Date('2026-01-01T00:00:00Z') });
   schema.celle = disegno.map((riga) =>
     Array.from(riga.padEnd(colonne, '.')).map((segno) => {
-      if (segno === '#') return { stato: 'nera' as const, carattere: '', numeroManuale: null, sfondo: null };
-      if (segno === '.') return { stato: 'fuori' as const, carattere: '', numeroManuale: null, sfondo: null };
-      return { stato: 'bianca' as const, carattere: segno === '_' ? '' : segno, numeroManuale: null, sfondo: null };
+      if (segno === '#') return { stato: 'nera' as const, carattere: '', numeroManuale: null, sfondo: null, coloreLettera: null };
+      if (segno === '.') return { stato: 'fuori' as const, carattere: '', numeroManuale: null, sfondo: null, coloreLettera: null };
+      return { stato: 'bianca' as const, carattere: segno === '_' ? '' : segno, numeroManuale: null, sfondo: null, coloreLettera: null };
     }),
   );
   return schema;

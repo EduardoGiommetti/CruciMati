@@ -22,7 +22,7 @@ afterEach(async () => {
 
 test('salva, elenca, rilegge ed elimina uno schema', async () => {
   const schema = nuovoSchema('crucintarsio', { righe: 2, colonne: 3, titolo: 'Prova' });
-  schema.celle[0][1] = { stato: 'bianca', carattere: 'Ñ', numeroManuale: null, sfondo: null };
+  schema.celle[0][1] = { stato: 'bianca', carattere: 'Ñ', numeroManuale: null, sfondo: null, coloreLettera: null };
 
   expect((await server.inject({ method: 'PUT', url: `/api/schemi/${schema.id}`, payload: schema })).statusCode).toBe(204);
 

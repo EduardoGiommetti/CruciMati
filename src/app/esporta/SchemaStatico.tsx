@@ -19,7 +19,7 @@ export function SchemaStatico({ schema, latoMm, scala, conLettere, fuori }: Prop
   const letteraMm = stile.letteraPt * scala * MM_PER_PT;
   const larghezza = schema.colonne * latoMm + tratto;
   const altezza = schema.righe * latoMm + tratto;
-  const numeri = numeriVisibili(schema);
+  const numeri = stile.numerini ? numeriVisibili(schema) : null;
 
   return (
     <svg
@@ -37,7 +37,7 @@ export function SchemaStatico({ schema, latoMm, scala, conLettere, fuori }: Prop
           const y = r * latoMm;
           const fill =
             cella.stato === 'nera'
-              ? '#000'
+              ? stile.coloreNere
               : cella.stato === 'fuori'
                 ? fuori === 'grigie'
                   ? stile.coloreFuori
@@ -45,14 +45,14 @@ export function SchemaStatico({ schema, latoMm, scala, conLettere, fuori }: Prop
                 : (cella.sfondo ?? '#fff');
           return (
             <g key={`${r},${c}`}>
-              <rect x={x} y={y} width={latoMm} height={latoMm} fill={fill} stroke="#000" strokeWidth={tratto} />
-              {cella.stato === 'bianca' && numeri[r][c] !== null && (
-                <text x={x + 1.05} y={y + 1.2 + numeroMm * 0.8} fontSize={numeroMm}>
+              <rect x={x} y={y} width={latoMm} height={latoMm} fill={fill} stroke={stile.coloreLinee} strokeWidth={tratto} />
+              {cella.stato === 'bianca' && numeri?.[r][c] != null && (
+                <text x={x + 1.05} y={y + 1.2 + numeroMm * 0.8} fontSize={numeroMm} fill={stile.coloreNumerini}>
                   {numeri[r][c]}
                 </text>
               )}
               {conLettere && cella.stato === 'bianca' && cella.carattere && (
-                <text x={x + latoMm / 2} y={y + latoMm * 0.58 + letteraMm * 0.33} fontSize={letteraMm} textAnchor="middle">
+                <text x={x + latoMm / 2} y={y + latoMm * 0.58 + letteraMm * 0.33} fontSize={letteraMm} textAnchor="middle" fill={cella.coloreLettera ?? stile.coloreLettere}>
                   {cella.carattere}
                 </text>
               )}

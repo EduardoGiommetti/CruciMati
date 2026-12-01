@@ -80,7 +80,7 @@ export function impostaStato(schema: Schema, posizioni: Posizione[], stato: Stat
   return modificaCelle(schema, tutte, (cella) =>
     stato === 'bianca'
       ? { ...cella, stato }
-      : { ...cella, stato, carattere: '', numeroManuale: null, sfondo: null },
+      : { ...cella, stato, carattere: '', numeroManuale: null, sfondo: null, coloreLettera: null },
   );
 }
 
@@ -94,6 +94,10 @@ export function alternaStato(schema: Schema, p: Posizione): Schema {
 
 export function impostaSfondo(schema: Schema, posizioni: Posizione[], sfondo: string | null): Schema {
   return modificaCelle(schema, posizioni, (cella) => (cella.stato === 'bianca' ? { ...cella, sfondo } : cella));
+}
+
+export function impostaColoreLettera(schema: Schema, posizioni: Posizione[], coloreLettera: string | null): Schema {
+  return modificaCelle(schema, posizioni, (cella) => (cella.stato === 'bianca' ? { ...cella, coloreLettera } : cella));
 }
 
 export function impostaNumeroManuale(schema: Schema, p: Posizione, numero: number | null): Schema {

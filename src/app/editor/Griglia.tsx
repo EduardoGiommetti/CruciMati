@@ -25,7 +25,7 @@ function GrigliaBase({ schema, zoom, cursore, selezione, direzione, conLettere =
   const letteraPx = stile.letteraPt * MM_PER_PT * PX_PER_MM * zoom;
   const larghezza = schema.colonne * lato + tratto;
   const altezza = schema.righe * lato + tratto;
-  const numeri = numeriVisibili(schema);
+  const numeri = stile.numerini ? numeriVisibili(schema) : null;
   const parola = new Set(celleDellaParola(schema, cursore, direzione).map((p) => `${p.riga},${p.colonna}`));
   const contatti = paroleAContatto(schema);
   const trascinando = useRef(false);
@@ -69,13 +69,13 @@ function GrigliaBase({ schema, zoom, cursore, selezione, direzione, conLettere =
           const y = r * lato;
           const nascosta = cella.stato === 'fuori' && schema.vista.fuoriNascoste;
           const riempimento =
-            cella.stato === 'nera' ? '#000' : cella.stato === 'fuori' ? stile.coloreFuori : (cella.sfondo ?? '#fff');
+            cella.stato === 'nera' ? stile.coloreNere : cella.stato === 'fuori' ? stile.coloreFuori : (cella.sfondo ?? '#fff');
           return (
             <g key={`${r},${c}`}>
               {nascosta ? (
                 <rect x={x} y={y} width={lato} height={lato} fill="transparent" />
               ) : (
-                <rect x={x} y={y} width={lato} height={lato} fill={riempimento} stroke="#000" strokeWidth={tratto} />
+                <rect x={x} y={y} width={lato} height={lato} fill={riempimento} stroke={stile.coloreLinee} strokeWidth={tratto} />
               )}
               {parola.has(`${r},${c}`) && !selezioneMultipla && (
                 <rect x={x} y={y} width={lato} height={lato} className="evidenzia-parola" />
@@ -83,8 +83,14 @@ function GrigliaBase({ schema, zoom, cursore, selezione, direzione, conLettere =
               {inSelezione(r, c) && selezioneMultipla && (
                 <rect x={x} y={y} width={lato} height={lato} className="evidenzia-selezione" />
               )}
-              {numeri[r][c] !== null && (
-                <text x={x + lato * 0.07} y={y + lato * 0.06 + numeroPx} fontSize={numeroPx} className="numerino">
+              {numeri?.[r][c] != null && (
+                <text
+                  x={x + lato * 0.07}
+                  y={y + lato * 0.06 + numeroPx}
+                  fontSize={numeroPx}
+                  fill={stile.coloreNumerini}
+                  className="numerino"
+                >
                   {numeri[r][c]}
                 </text>
               )}
@@ -94,6 +100,7 @@ function GrigliaBase({ schema, zoom, cursore, selezione, direzione, conLettere =
                   y={y + lato * 0.56 + letteraPx * 0.36}
                   fontSize={letteraPx}
                   textAnchor="middle"
+                  fill={cella.coloreLettera ?? stile.coloreLettere}
                   className="lettera"
                 >
                   {cella.carattere}

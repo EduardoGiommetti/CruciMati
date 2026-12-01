@@ -32,6 +32,43 @@ describe('documento .docx', () => {
     expect(parole).not.toContain('P');
   });
 
+  test('senza numerini lo schema esportato non ha numeri', async () => {
+    const base = crucintarsio();
+    const schema: Schema = {
+      ...base,
+      stile: { ...base.stile, numerini: false },
+      esportazione: { contenuto: 'vuoto', fuori: 'nascoste', titoli: true },
+    };
+    expect(testi(await xmlDi(schema))).not.toContain('1');
+  });
+
+  test('lettere, numerini e linee usano i colori scelti', async () => {
+    const base = crucintarsio();
+    const schema: Schema = {
+      ...base,
+      stile: { ...base.stile, coloreLettere: '#C00000', coloreNumerini: '#0070C0', coloreLinee: '#00B050' },
+      esportazione: { contenuto: 'soluzione', fuori: 'nascoste', titoli: true },
+    };
+    const xml = await xmlDi(schema);
+    expect(xml).toMatch(/<w:color w:val="C00000"\/>.*<w:t[^>]*>P<\/w:t>/s);
+    expect(xml).toMatch(/<w:color w:val="0070C0"\/>.*<w:t[^>]*>1<\/w:t>/s);
+    expect(xml).toContain('w:color="00B050"');
+    expect(xml).not.toContain('w:color="000000"');
+  });
+
+  test('una lettera con il suo colore lo tiene, le altre usano quello dello schema', async () => {
+    const base = crucintarsio();
+    base.celle[0][1] = { ...base.celle[0][1], coloreLettera: '#ED7D31' };
+    const schema: Schema = {
+      ...base,
+      stile: { ...base.stile, coloreLettere: '#0070C0' },
+      esportazione: { contenuto: 'soluzione', fuori: 'nascoste', titoli: true },
+    };
+    const xml = await xmlDi(schema);
+    expect(xml).toMatch(/<w:color w:val="ED7D31"\/>(?:(?!<w:t[ >]).)*<w:t[^>]*>A<\/w:t>/s);
+    expect(xml).toMatch(/<w:color w:val="0070C0"\/>(?:(?!<w:t[ >]).)*<w:t[^>]*>P<\/w:t>/s);
+  });
+
   test('con "entrambi" ci sono schema vuoto, soluzione e definizioni su pagine diverse', async () => {
     const schema: Schema = {
       ...crucintarsio(),

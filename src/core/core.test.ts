@@ -6,6 +6,7 @@ import {
   copiaBlocco,
   eliminaColonna,
   impostaCarattere,
+  impostaColoreLettera,
   impostaStato,
   incollaBlocco,
   inserisciRiga,
@@ -129,5 +130,17 @@ describe('numerazione', () => {
   test('segnala nel crucintarsio le parole parallele a contatto', () => {
     const schema = schemaDa('crucintarsio', ['AB..', 'CD..', '..EF']);
     expect(paroleAContatto(schema)).toEqual([{ riga: 0, colonna: 0 }]);
+  });
+});
+
+describe('colore delle singole lettere', () => {
+  test('colora solo le celle bianche e annerire una cella lo toglie', () => {
+    const schema = schemaDa('cruciverba', ['AB', '#C']);
+    const tutte = [0, 1].flatMap((riga) => [0, 1].map((colonna) => ({ riga, colonna })));
+    const colorato = impostaColoreLettera(schema, tutte, '#C00000');
+    expect(colorato.celle.flat().map((c) => c.coloreLettera)).toEqual(['#C00000', '#C00000', null, '#C00000']);
+    const annerita = impostaStato(colorato, [{ riga: 0, colonna: 0 }], 'nera');
+    expect(annerita.celle[0][0].coloreLettera).toBeNull();
+    expect(impostaColoreLettera(colorato, [{ riga: 0, colonna: 1 }], null).celle[0][1].coloreLettera).toBeNull();
   });
 });
