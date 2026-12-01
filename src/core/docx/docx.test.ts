@@ -25,7 +25,7 @@ const crucintarsio = () => {
 
 describe('documento .docx', () => {
   test('lo schema vuoto ha i numerini ma non le lettere', async () => {
-    const schema = { ...crucintarsio(), esportazione: { contenuto: 'vuoto' as const, fuori: 'nascoste' as const } };
+    const schema = { ...crucintarsio(), esportazione: { contenuto: 'vuoto' as const, fuori: 'nascoste' as const, titoli: true } };
     const parole = testi(await xmlDi(schema));
     expect(parole).toContain('Prova');
     expect(parole).toContain('1');
@@ -35,7 +35,7 @@ describe('documento .docx', () => {
   test('con "entrambi" ci sono schema vuoto, soluzione e definizioni su pagine diverse', async () => {
     const schema: Schema = {
       ...crucintarsio(),
-      esportazione: { contenuto: 'entrambi', fuori: 'nascoste' },
+      esportazione: { contenuto: 'entrambi', fuori: 'nascoste', titoli: true },
       definizioni: {
         colonne: 3,
         contenuto: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Si monta sulle torte' }] }] },
@@ -48,9 +48,26 @@ describe('documento .docx', () => {
     expect(xml).toMatch(/<w:type w:val="nextPage"\/>.*<w:cols w:space="567" w:num="3"\/>/);
   });
 
+  test('senza titoli le pagine non hanno il nome dello schema ma la soluzione resta su una pagina nuova', async () => {
+    const schema: Schema = { ...crucintarsio(), esportazione: { contenuto: 'entrambi', fuori: 'nascoste', titoli: false } };
+    const xml = await xmlDi(schema);
+    const parole = testi(xml);
+    expect(parole).not.toContain('Prova');
+    expect(parole).not.toContain('Prova – soluzione');
+    expect(xml).toContain('<w:pageBreakBefore/>');
+  });
+
+  test('senza titoli lo spazio del titolo va allo schema', () => {
+    // 60 righe non entrano in A4 a 10 mm: l'altezza disponibile decide il lato della cella.
+    const grande = { ...crucintarsio(), righe: 60 };
+    const conTitoli = misurePagina({ ...grande, esportazione: { ...grande.esportazione, titoli: true } });
+    const senzaTitoli = misurePagina({ ...grande, esportazione: { ...grande.esportazione, titoli: false } });
+    expect(senzaTitoli.latoMm).toBeGreaterThan(conTitoli.latoMm);
+  });
+
   test('le celle fuori schema nascoste non hanno bordi, quelle grigie sì', async () => {
-    const nascoste = await xmlDi({ ...crucintarsio(), esportazione: { contenuto: 'vuoto', fuori: 'nascoste' } });
-    const grigie = await xmlDi({ ...crucintarsio(), esportazione: { contenuto: 'vuoto', fuori: 'grigie' } });
+    const nascoste = await xmlDi({ ...crucintarsio(), esportazione: { contenuto: 'vuoto', fuori: 'nascoste', titoli: true } });
+    const grigie = await xmlDi({ ...crucintarsio(), esportazione: { contenuto: 'vuoto', fuori: 'grigie', titoli: true } });
     expect(nascoste).toContain('w:val="nil"');
     expect(nascoste).not.toContain('w:fill="D9D9D9"');
     expect(grigie).toContain('w:fill="D9D9D9"');

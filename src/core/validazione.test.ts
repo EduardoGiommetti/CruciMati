@@ -16,6 +16,12 @@ test('completa i campi mancanti con i valori predefiniti', () => {
   expect(letto.vista.simmetria).toBe(false);
 });
 
+test('gli schemi salvati prima dell\'opzione dei titoli li esportano ancora', () => {
+  const schema = nuovoSchema('cruciverba', { righe: 2, colonne: 2 });
+  const vecchio = { ...schema, esportazione: { contenuto: 'vuoto', fuori: 'grigie' } };
+  expect(validaSchema(vecchio).esportazione).toEqual({ contenuto: 'vuoto', fuori: 'grigie', titoli: true });
+});
+
 test.each([
   ['null', null],
   ['versione sconosciuta', { ...nuovoSchema('cruciverba'), versione: 2 }],

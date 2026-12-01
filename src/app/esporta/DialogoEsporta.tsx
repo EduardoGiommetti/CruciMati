@@ -94,7 +94,8 @@ export function DialogoEsporta({ schema, onCambia, onChiudi }: Props) {
     }
   }
 
-  const titolo = schema.titolo.trim();
+  const conTitoli = schema.esportazione.titoli;
+  const titolo = conTitoli ? schema.titolo.trim() : '';
   const griglia = (conLettere: boolean) => (
     <SchemaStatico schema={schema} latoMm={misure.latoMm} scala={misure.scala} conLettere={conLettere} fuori={fuori} />
   );
@@ -115,7 +116,7 @@ export function DialogoEsporta({ schema, onCambia, onChiudi }: Props) {
             {griglia(false)}
           </>,
           <>
-            <h3>{titolo || 'Schema'} – soluzione</h3>
+            {conTitoli && <h3>{titolo || 'Schema'} – soluzione</h3>}
             {griglia(true)}
           </>,
           ...(conDefinizioni ? [definizioni] : []),
@@ -163,6 +164,14 @@ export function DialogoEsporta({ schema, onCambia, onChiudi }: Props) {
             ]}
           />
         )}
+        <label className="spunta">
+          <input
+            type="checkbox"
+            checked={conTitoli}
+            onChange={(e) => esportazione({ titoli: e.target.checked })}
+          />
+          Titolo in cima alle pagine
+        </label>
         <CampoNumero
           etichetta="Margini (mm)"
           valore={schema.pagina.margineMm}

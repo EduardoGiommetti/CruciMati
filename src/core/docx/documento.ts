@@ -46,14 +46,15 @@ export function documentoDocx(schema: Schema): Document {
   const griglia = (conLettere: boolean) =>
     tabellaSchema(schema, { latoMm: misure.latoMm, scala: misure.scala, conLettere, fuori });
   const nome = schema.titolo.trim();
+  const conTitoli = schema.esportazione.titoli;
 
   const schemi: (Paragraph | Table)[] = [];
   if (contenuto !== 'soluzione') {
-    if (nome) schemi.push(titolo(nome, false));
+    if (conTitoli && nome) schemi.push(titolo(nome, false));
     schemi.push(griglia(false));
   }
   if (contenuto !== 'vuoto') {
-    const etichetta = contenuto === 'entrambi' ? `${nome || 'Schema'} – soluzione` : nome;
+    const etichetta = !conTitoli ? '' : contenuto === 'entrambi' ? `${nome || 'Schema'} – soluzione` : nome;
     if (etichetta) schemi.push(titolo(etichetta, schemi.length > 0));
     else if (schemi.length > 0) schemi.push(new Paragraph({ pageBreakBefore: true }));
     schemi.push(griglia(true));

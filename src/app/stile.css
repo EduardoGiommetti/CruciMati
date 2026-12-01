@@ -685,6 +685,12 @@ button.primario:hover:not(:disabled) {
   gap: 6px;
 }
 
+.spunta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .esporta-pulsanti {
   display: flex;
   flex-wrap: wrap;

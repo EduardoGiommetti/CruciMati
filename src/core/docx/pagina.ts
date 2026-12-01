@@ -21,7 +21,8 @@ export function misurePagina(schema: Schema): Misure {
   const paginaAltezzaMm = orizzontale ? A4_MM.larghezza : A4_MM.altezza;
   const utileLarghezzaMm = paginaLarghezzaMm - 2 * schema.pagina.margineMm;
   const utileAltezzaMm = paginaAltezzaMm - 2 * schema.pagina.margineMm;
-  const massimo = Math.min(utileLarghezzaMm / schema.colonne, (utileAltezzaMm - TITOLO_MM) / schema.righe);
+  const titoloMm = schema.esportazione.titoli ? TITOLO_MM : 0;
+  const massimo = Math.min(utileLarghezzaMm / schema.colonne, (utileAltezzaMm - titoloMm) / schema.righe);
   const latoMm = Math.min(schema.stile.latoMm, Math.floor(massimo * 10) / 10);
   return { paginaLarghezzaMm, paginaAltezzaMm, utileLarghezzaMm, utileAltezzaMm, latoMm, scala: latoMm / schema.stile.latoMm };
 }

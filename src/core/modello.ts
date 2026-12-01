@@ -46,7 +46,8 @@ export interface Schema {
   stile: StileGriglia;
   definizioni: { contenuto: NodoRich | null; colonne: 1 | 2 | 3 };
   pagina: { orientamento: Orientamento; margineMm: number };
-  esportazione: { contenuto: ContenutoExport; fuori: VistaFuori };
+  /** titoli: il nome dello schema in cima alle pagine esportate. */
+  esportazione: { contenuto: ContenutoExport; fuori: VistaFuori; titoli: boolean };
   vista: { fuoriNascoste: boolean; simmetria: boolean };
 }
 
@@ -96,7 +97,7 @@ export function nuovoSchema(
     stile: { ...stileIniziale },
     definizioni: { contenuto: null, colonne: 2 },
     pagina: { orientamento: 'verticale', margineMm: 20 },
-    esportazione: { contenuto: 'entrambi', fuori: tipo === 'crucintarsio' ? 'nascoste' : 'grigie' },
+    esportazione: { contenuto: 'entrambi', fuori: tipo === 'crucintarsio' ? 'nascoste' : 'grigie', titoli: true },
     vista: { fuoriNascoste: false, simmetria: false },
   };
 }
