@@ -136,6 +136,13 @@ definizioni conservano formattazione e colonne.
 - Google Docs usa i margini della tabella e ignora quelli delle singole celle: vanno impostati
   su entrambe, con almeno ~1 mm sopra il numerino.
 
+## Esportazione PDF
+
+Nella finestra di esportazione, "Stampa / PDF" stampa le stesse pagine dell'anteprima a
+grandezza reale, con il formato A4 e l'orientamento scelti: per il PDF si sceglie "Salva come
+PDF" come stampante. Il nome proposto è quello dello schema. Le definizioni lunghe continuano
+sul foglio successivo con lo stesso margine; celle grigie e sfondi colorati vengono stampati.
+
 ## Fasi di lavoro
 
 Si parte dal punto più rischioso, l'esportazione, e si arriva alla rifinitura. Al 26/10/2026 tutte

@@ -626,7 +626,12 @@ button.primario:hover:not(:disabled) {
 
 .esporta-pulsanti {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
+}
+
+.esporta-pulsanti button {
+  white-space: nowrap;
 }
 
 .avviso {
@@ -665,6 +670,11 @@ button.primario:hover:not(:disabled) {
 .pagina-anteprima h3 {
   margin: 0 0 6mm;
   font-size: 16pt;
+}
+
+/* Con definizioni lunghe lo schema non deve schiacciarsi: sono le definizioni a uscire dalla pagina. */
+.pagina-anteprima > svg {
+  flex-shrink: 0;
 }
 
 .spazio-definizioni {
@@ -728,4 +738,51 @@ button.primario:hover:not(:disabled) {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+
+/* Stampa e PDF: solo le pagine dell'esportazione, a grandezza reale (vedi DialogoEsporta). */
+.area-stampa {
+  display: none;
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+
+  body > :not(.area-stampa),
+  .dialogo-esporta {
+    display: none !important;
+  }
+
+  .area-stampa {
+    display: block;
+  }
+
+  .area-stampa .pagina-anteprima {
+    display: block;
+    zoom: 1;
+    overflow: visible;
+    box-shadow: none;
+    break-after: page;
+    /* Il margine (padding della pagina) si ripete anche sui fogli in cui le definizioni continuano. */
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    /* Celle grigie e colori di sfondo vanno stampati. */
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .area-stampa .pagina-anteprima:last-child {
+    break-after: auto;
+  }
+
+  .area-stampa .pagina-anteprima > h3 {
+    text-align: center;
+  }
+
+  .area-stampa .pagina-anteprima > svg {
+    display: block;
+    margin: 0 auto;
+  }
 }

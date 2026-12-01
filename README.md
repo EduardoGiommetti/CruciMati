@@ -1,7 +1,7 @@
 # CruciMati
 
 Webapp locale per creare cruciverba e crucintarsi ed esportarli in .docx (Word, OpenOffice,
-Google Docs). Il piano completo è in [PIANO.md](PIANO.md).
+Google Docs) o in PDF. Il piano completo è in [PIANO.md](PIANO.md).
 
 ## Avvio
 
@@ -30,7 +30,7 @@ Per salvarli altrove si imposta la variabile d'ambiente `CRUCIMATI_DATI` con la 
 | Ctrl+C, Ctrl+X, Ctrl+V | Copia, taglia e incolla blocchi; incollare un testo lo scrive nella griglia |
 | Ctrl+Z, Ctrl+Y | Annulla e ripeti sulla griglia (le definizioni hanno il loro annulla) |
 | Ctrl+S | Salva subito (il salvataggio è comunque automatico) |
-| Ctrl+E | Esporta in .docx |
+| Ctrl+E | Esporta in .docx o PDF |
 
 Le lettere che non sono sulla tastiera (Ñ, Ø…) si possono incollare con Ctrl+V.
 

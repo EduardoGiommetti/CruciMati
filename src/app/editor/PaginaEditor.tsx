@@ -95,7 +95,7 @@ export function PaginaEditor({ id, onApri }: Props) {
               Esporta .json
             </button>
             <button type="button" className="primario" onClick={() => setEsportazioneAperta(true)} title="Ctrl+E">
-              Esporta .docx
+              Esporta
             </button>
           </>
         )}

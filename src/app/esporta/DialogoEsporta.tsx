@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { generateHTML } from '@tiptap/core';
 import { Packer } from 'docx';
 import type { ContenutoExport, Orientamento, Schema, VistaFuori } from '../../core/modello.ts';
@@ -62,17 +63,34 @@ export function DialogoEsporta({ schema, onCambia, onChiudi }: Props) {
     onCambia((s) => ({ ...s, esportazione: { ...s.esportazione, ...parziale } }));
   const pagina = (parziale: Partial<Schema['pagina']>) => onCambia((s) => ({ ...s, pagina: { ...s.pagina, ...parziale } }));
 
+  const suffisso = contenuto === 'vuoto' ? '' : contenuto === 'soluzione' ? ' - soluzione' : ' - con soluzione';
+  const nome = (estensione: string) => nomeFile(`${schema.titolo || 'schema'}${suffisso}`, estensione);
+
   async function scarica() {
     setInCorso(true);
     try {
       const blob = await Packer.toBlob(documentoDocx(schema));
-      const suffisso = contenuto === 'vuoto' ? '' : contenuto === 'soluzione' ? ' - soluzione' : ' - con soluzione';
-      scaricaFile(blob, nomeFile(`${schema.titolo || 'schema'}${suffisso}`, 'docx'));
+      scaricaFile(blob, nome('docx'));
       setErrore(null);
     } catch (e) {
       setErrore(`Non sono riuscito a creare il file: ${(e as Error).message}`);
     } finally {
       setInCorso(false);
+    }
+  }
+
+  /**
+   * Stampa le pagine dell'anteprima: per avere il PDF si sceglie "Salva come PDF" come stampante.
+   * Il browser propone come nome del file il titolo della pagina, quindi per la stampa diventa
+   * il nome dello schema. window.print() aspetta che la finestra di stampa si chiuda.
+   */
+  function stampa() {
+    const titoloPagina = document.title;
+    document.title = nome('pdf').replace(/.pdf$/, '');
+    try {
+      window.print();
+    } finally {
+      document.title = titoloPagina;
     }
   }
 
@@ -111,9 +129,9 @@ export function DialogoEsporta({ schema, onCambia, onChiudi }: Props) {
         ];
 
   return (
-    <dialog ref={dialogo} className="dialogo-esporta" onClose={onChiudi} aria-label="Esporta in Word">
+    <dialog ref={dialogo} className="dialogo-esporta" onClose={onChiudi} aria-label="Esporta">
       <div className="esporta-opzioni">
-        <h2>Esporta .docx</h2>
+        <h2>Esporta</h2>
         <Scelta<ContenutoExport>
           nome="Contenuto"
           valore={contenuto}
@@ -168,11 +186,17 @@ export function DialogoEsporta({ schema, onCambia, onChiudi }: Props) {
           <button type="button" className="primario" disabled={inCorso} onClick={() => void scarica()}>
             {inCorso ? 'Creazione…' : 'Scarica .docx'}
           </button>
+          <button type="button" onClick={stampa} title="Per il PDF scegli «Salva come PDF» nella finestra di stampa">
+            Stampa / PDF
+          </button>
           <button type="button" onClick={() => dialogo.current?.close()}>
             Chiudi
           </button>
         </div>
-        <p className="nota">L'anteprima è indicativa: il file finale può andare a capo in modo leggermente diverso.</p>
+        <p className="nota">
+          Per il PDF premi «Stampa / PDF» e scegli «Salva come PDF» come stampante. L'anteprima è indicativa: il .docx può
+          andare a capo in modo leggermente diverso.
+        </p>
       </div>
       <div className="esporta-anteprima" aria-label="Anteprima di stampa">
         {pagine.map((contenutoPagina, i) => (
@@ -181,6 +205,18 @@ export function DialogoEsporta({ schema, onCambia, onChiudi }: Props) {
           </div>
         ))}
       </div>
+      {createPortal(
+        // Copia delle pagine a grandezza reale, visibile solo in stampa (vedi @media print in stile.css).
+        <div className="area-stampa" aria-hidden="true">
+          <style>{`@page { size: A4 ${schema.pagina.orientamento === 'orizzontale' ? 'landscape' : 'portrait'}; margin: 0; }`}</style>
+          {pagine.map((contenutoPagina, i) => (
+            <div key={i} className="pagina-anteprima" style={{ padding: stilePagina.padding }}>
+              {contenutoPagina}
+            </div>
+          ))}
+        </div>,
+        document.body,
+      )}
     </dialog>
   );
 }
