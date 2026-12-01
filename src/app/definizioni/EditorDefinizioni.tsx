@@ -9,6 +9,7 @@ import {
   togliDivisione,
 } from '../../core/definizioni.ts';
 import { estensioniDefinizioni } from './estensioni.ts';
+import { usePreferenza } from '../componenti/usePreferenza.ts';
 
 interface Props {
   schema: Schema;
@@ -28,6 +29,7 @@ const ALLINEAMENTI = [
 export function EditorDefinizioni({ schema, onCambia }: Props) {
   const contenuto = schema.definizioni.contenuto;
   const ultimoEmesso = useRef<NodoRich | null>(contenuto);
+  const [compresso, setCompresso] = usePreferenza('crucimati.definizioniCompresse', false);
 
   const editor = useEditor({
     extensions: estensioniDefinizioni,
@@ -77,8 +79,22 @@ export function EditorDefinizioni({ schema, onCambia }: Props) {
   return (
     <section className="definizioni" aria-label="Editor delle definizioni">
       <div className="definizioni-testata">
-        <h2>Definizioni</h2>
-        <div className="definizioni-azioni">
+        <h2>
+          <button
+            type="button"
+            className="comprimi"
+            aria-expanded={!compresso}
+            aria-controls="corpo-definizioni"
+            title={compresso ? 'Mostra le definizioni' : 'Riduci le definizioni a una riga'}
+            onClick={() => setCompresso(!compresso)}
+          >
+            <span className="freccia" aria-hidden="true">
+              {compresso ? '▸' : '▾'}
+            </span>
+            Definizioni
+          </button>
+        </h2>
+        <div className="definizioni-azioni" hidden={compresso}>
           {schema.tipo === 'crucintarsio' && (
             <button
               type="button"
@@ -99,9 +115,12 @@ export function EditorDefinizioni({ schema, onCambia }: Props) {
           </button>
         </div>
       </div>
-      {editor && <BarraTesto editor={editor} schema={schema} onCambia={onCambia} />}
-      <div className={`foglio colonne-${schema.definizioni.colonne}`}>
-        <EditorContent editor={editor} />
+      {/* Da compresso l'editor resta montato: testo, cursore e annulla non si perdono. */}
+      <div id="corpo-definizioni" hidden={compresso}>
+        {editor && <BarraTesto editor={editor} schema={schema} onCambia={onCambia} />}
+        <div className={`foglio colonne-${schema.definizioni.colonne}`}>
+          <EditorContent editor={editor} />
+        </div>
       </div>
     </section>
   );

@@ -12,6 +12,7 @@ import {
 } from '../../core/operazioni.ts';
 import { numeriAutomatici } from '../../core/numerazione.ts';
 import { CampoNumero } from '../componenti/CampoNumero.tsx';
+import { usePreferenza } from '../componenti/usePreferenza.ts';
 import { PannelloCrucintarsio } from './PannelloCrucintarsio.tsx';
 import { selezione, type AzioneEditor, type StatoEditor } from './statoEditor.ts';
 
@@ -35,9 +36,38 @@ export function PannelloGriglia({ stato, modifica, invia }: Props) {
   const { stile } = schema;
   const cella = schema.celle[cursore.riga][cursore.colonna];
   const automatico = numeriAutomatici(schema)[cursore.riga][cursore.colonna];
+  const [compresso, setCompresso] = usePreferenza('crucimati.impostazioniCompresse', false);
+
+  if (compresso) {
+    return (
+      <aside className="pannello pannello-compresso" aria-label="Impostazioni">
+        <button
+          type="button"
+          className="comprimi"
+          aria-expanded={false}
+          title="Mostra le impostazioni"
+          onClick={() => setCompresso(false)}
+        >
+          <span className="freccia" aria-hidden="true">
+            «
+          </span>
+          <span className="etichetta-verticale">Impostazioni</span>
+        </button>
+      </aside>
+    );
+  }
 
   return (
     <aside className="pannello" aria-label="Impostazioni">
+      <button
+        type="button"
+        className="comprimi chiudi-pannello"
+        aria-expanded={true}
+        title="Riduci le impostazioni a una colonna"
+        onClick={() => setCompresso(true)}
+      >
+        Riduci <span aria-hidden="true">»</span>
+      </button>
       <section>
         <h2>Schema</h2>
         <label className="campo campo-largo">

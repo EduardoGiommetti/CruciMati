@@ -69,6 +69,29 @@ button.attivo {
   border-color: var(--accento);
 }
 
+/* hidden deve vincere anche sugli elementi che hanno un display proprio. */
+[hidden] {
+  display: none !important;
+}
+
+/* Pulsante che riduce un pannello a una riga (definizioni) o a una colonna (impostazioni). */
+button.comprimi {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-color: transparent;
+  background: none;
+  color: inherit;
+  font-weight: inherit;
+}
+
+button.comprimi .freccia {
+  display: inline-block;
+  width: 1em;
+  text-align: center;
+  color: var(--testo-tenue);
+}
+
 button.link {
   border: none;
   padding: 0;
@@ -182,7 +205,9 @@ input[type='color'] {
   font-variant-numeric: tabular-nums;
 }
 
+/* Con definizioni lunghe la griglia non si schiaccia: scorre tutta la colonna centrale. */
 .area-griglia {
+  flex-shrink: 0;
   position: relative;
   overflow: auto;
   padding: 24px;
@@ -245,6 +270,38 @@ input[type='color'] {
   padding: 4px 16px 16px;
   background: var(--superficie);
   border-left: 1px solid var(--bordo);
+}
+
+.pannello .chiudi-pannello {
+  display: flex;
+  margin: 8px 0 0 auto;
+  font-size: 13px;
+  color: var(--testo-tenue);
+}
+
+.pannello-compresso {
+  width: 40px;
+  padding: 0;
+}
+
+.pannello-compresso .comprimi {
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 12px 0;
+  border-radius: 0;
+  color: var(--testo-tenue);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 13px;
+}
+
+.pannello-compresso .comprimi:hover {
+  background: var(--accento-tenue);
+}
+
+.etichetta-verticale {
+  writing-mode: vertical-rl;
 }
 
 .pannello section {
@@ -366,6 +423,10 @@ input[type='color'] {
 .definizioni h2 {
   margin: 0;
   font-size: 16px;
+}
+
+.definizioni h2 .comprimi {
+  margin-left: -10px;
 }
 
 .barra-testo {
