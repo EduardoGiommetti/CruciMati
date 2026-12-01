@@ -1,4 +1,4 @@
-import { AlignmentType, LevelFormat, LineRuleType, Paragraph, TextRun, type INumberingOptions } from 'docx';
+import { AlignmentType, ColumnBreak, LevelFormat, LineRuleType, Paragraph, TextRun, type INumberingOptions } from 'docx';
 import type { NodoRich } from '../modello.ts';
 
 export const NUMERAZIONI: INumberingOptions['config'] = [
@@ -69,7 +69,13 @@ function corsa(nodo: NodoRich, base: { grassetto?: boolean; dimensione?: number 
 
 function paragrafo(
   nodo: NodoRich,
-  extra: { numerazione?: { reference: string; level: number; instance: number }; grassetto?: boolean; dimensione?: number } = {},
+  extra: {
+    numerazione?: { reference: string; level: number; instance: number };
+    grassetto?: boolean;
+    dimensione?: number;
+    /** Il paragrafo parte in cima alla colonna successiva. */
+    saltoColonna?: boolean;
+  } = {},
 ): Paragraph {
   const interlinea = Number(nodo.attrs?.interlinea);
   return new Paragraph({
@@ -80,23 +86,28 @@ function paragrafo(
     },
     numbering: extra.numerazione,
     keepNext: extra.grassetto || undefined,
-    children: (nodo.content ?? []).map((figlio) => corsa(figlio, extra)),
+    children: [...(extra.saltoColonna ? [new ColumnBreak()] : []), ...(nodo.content ?? []).map((figlio) => corsa(figlio, extra))],
   });
 }
 
-/** Converte il contenuto dell'editor (JSON di Tiptap) in paragrafi Word. */
-export function paragrafiDa(contenuto: NodoRich | null): Paragraph[] {
+/**
+ * Converte il contenuto dell'editor (JSON di Tiptap) in paragrafi Word. Il salto di colonna
+ * chiesto da `nuovaColonna` si scrive solo con più colonne: con una sola, Word lo tratta come
+ * un salto di pagina.
+ */
+export function paragrafiDa(contenuto: NodoRich | null, colonne = 1): Paragraph[] {
   const risultato: Paragraph[] = [];
   let istanzaElenco = 0;
+  const saltoColonna = (nodo: NodoRich) => colonne > 1 && nodo.attrs?.nuovaColonna === true;
 
   function blocchi(nodi: NodoRich[], livello: number, elenco?: { reference: string; instance: number }) {
     for (const nodo of nodi) {
       switch (nodo.type) {
         case 'paragraph':
-          risultato.push(paragrafo(nodo, elenco ? { numerazione: { ...elenco, level: livello } } : {}));
+          risultato.push(paragrafo(nodo, { saltoColonna: saltoColonna(nodo), ...(elenco ? { numerazione: { ...elenco, level: livello } } : {}) }));
           break;
         case 'heading':
-          risultato.push(paragrafo(nodo, { grassetto: true, dimensione: nodo.attrs?.level === 2 ? 28 : 24 }));
+          risultato.push(paragrafo(nodo, { grassetto: true, dimensione: nodo.attrs?.level === 2 ? 28 : 24, saltoColonna: saltoColonna(nodo) }));
           break;
         case 'bulletList':
         case 'orderedList': {

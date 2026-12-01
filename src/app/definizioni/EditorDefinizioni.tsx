@@ -1,7 +1,13 @@
 import { useEffect, useRef } from 'react';
 import { EditorContent, useEditor, useEditorState, type Editor as EditorTiptap } from '@tiptap/react';
 import { FONT_DISPONIBILI, type NodoRich, type Schema } from '../../core/modello.ts';
-import { definizioniPrecompilate, definizioniVuote } from '../../core/definizioni.ts';
+import {
+  definizioniPrecompilate,
+  definizioniVuote,
+  dividiOrizzontaliVerticali,
+  divisoInColonne,
+  togliDivisione,
+} from '../../core/definizioni.ts';
 import { estensioniDefinizioni } from './estensioni.ts';
 
 interface Props {
@@ -41,21 +47,57 @@ export function EditorDefinizioni({ schema, onCambia }: Props) {
     editor.commands.setContent(contenuto ?? '', { emitUpdate: false });
   }, [editor, contenuto]);
 
+  const diviso = divisoInColonne(contenuto);
+
   function precompila() {
     if (!definizioniVuote(contenuto) && !window.confirm('Sostituire le definizioni scritte con un elenco nuovo preso dai numerini?')) {
       return;
     }
     const nuovo = definizioniPrecompilate(schema);
-    editor?.commands.setContent(nuovo);
+    // Se orizzontali e verticali erano divise in due colonne, l'elenco nuovo resta diviso.
+    editor?.commands.setContent((diviso && dividiOrizzontaliVerticali(nuovo)) || nuovo);
+  }
+
+  function dividiColonne() {
+    if (!editor) return;
+    const attuale = editor.getJSON() as NodoRich;
+    if (diviso) {
+      editor.commands.setContent(togliDivisione(attuale));
+      return;
+    }
+    const nuovo = dividiOrizzontaliVerticali(attuale);
+    if (!nuovo) {
+      window.alert('Nelle definizioni manca la riga "VERTICALI". Usa prima "Precompila dai numerini" o scrivila a mano.');
+      return;
+    }
+    if (schema.definizioni.colonne !== 2) onCambia((s) => ({ ...s, definizioni: { ...s.definizioni, colonne: 2 } }));
+    editor.commands.setContent(nuovo);
   }
 
   return (
     <section className="definizioni" aria-label="Editor delle definizioni">
       <div className="definizioni-testata">
         <h2>Definizioni</h2>
-        <button type="button" onClick={precompila} title="Crea l'elenco dei numeri presi dalla griglia">
-          Precompila dai numerini
-        </button>
+        <div className="definizioni-azioni">
+          {schema.tipo === 'crucintarsio' && (
+            <button
+              type="button"
+              className={diviso ? 'attivo' : undefined}
+              aria-pressed={diviso}
+              onClick={dividiColonne}
+              title={
+                diviso
+                  ? 'Il testo torna a scorrere da una colonna all\'altra'
+                  : 'Due colonne: le orizzontali nella prima, le verticali nella seconda'
+              }
+            >
+              Orizzontali | Verticali
+            </button>
+          )}
+          <button type="button" onClick={precompila} title="Crea l'elenco dei numeri presi dalla griglia">
+            Precompila dai numerini
+          </button>
+        </div>
       </div>
       {editor && <BarraTesto editor={editor} schema={schema} onCambia={onCambia} />}
       <div className={`foglio colonne-${schema.definizioni.colonne}`}>

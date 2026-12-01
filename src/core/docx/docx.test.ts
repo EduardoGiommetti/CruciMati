@@ -3,7 +3,7 @@ import { Packer } from 'docx';
 import JSZip from 'jszip';
 import { describe, expect, test } from 'vitest';
 import type { NodoRich, Schema } from '../modello.ts';
-import { definizioniPrecompilate } from '../definizioni.ts';
+import { definizioniPrecompilate, dividiOrizzontaliVerticali } from '../definizioni.ts';
 import { schemaDa } from '../test-utili.ts';
 import { documentoDocx } from './documento.ts';
 import { misurePagina } from './pagina.ts';
@@ -104,6 +104,22 @@ describe('documento .docx', () => {
     const paragrafi = xml.match(/<w:p>.*?<\/w:p>/g) ?? [];
     const voci = paragrafi.filter((p) => p.includes('<w:numPr>') && testi(p).includes('1.'));
     expect(voci).toHaveLength(2);
+  });
+
+  test('le verticali divise iniziano la seconda colonna con un salto di colonna', async () => {
+    const schema = crucintarsio();
+    const contenuto = dividiOrizzontaliVerticali(definizioniPrecompilate(schema));
+    const xml = await xmlDi({ ...schema, definizioni: { contenuto, colonne: 2 } });
+    expect(xml).toContain('<w:cols w:space="567" w:num="2"');
+    expect(xml.match(/<w:br w:type="column"\/>/g)).toHaveLength(1);
+    expect(xml).toMatch(/<w:br w:type="column"\/>(?:(?!<\/w:p>).)*VERTICALI/);
+  });
+
+  test('con una sola colonna il salto di colonna non viene scritto', async () => {
+    const schema = crucintarsio();
+    const contenuto = dividiOrizzontaliVerticali(definizioniPrecompilate(schema));
+    const xml = await xmlDi({ ...schema, definizioni: { contenuto, colonne: 1 } });
+    expect(xml).not.toContain('w:type="column"');
   });
 });
 

@@ -358,6 +358,11 @@ input[type='color'] {
   margin-bottom: 8px;
 }
 
+.definizioni-azioni {
+  display: flex;
+  gap: 8px;
+}
+
 .definizioni h2 {
   margin: 0;
   font-size: 16px;
@@ -420,6 +425,12 @@ input[type='color'] {
 .colonne-3 .testo-definizioni {
   column-count: 3;
   column-gap: 1cm;
+}
+
+/* Riga che parte in cima alla colonna successiva (es. "VERTICALI"). */
+.testo-definizioni [data-nuova-colonna],
+.anteprima-definizioni [data-nuova-colonna] {
+  break-before: column;
 }
 
 .testo-definizioni p,

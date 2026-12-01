@@ -100,6 +100,9 @@ Un editor stile Word, sotto lo schema.
 - Incolonnamento a 1, 2 o 3 colonne.
 - Intestazioni "Orizzontali" e "Verticali". Nel crucintarsio ogni sezione è un elenco puntato
   con i soli numeri delle parole in quella direzione; una sezione senza parole non compare.
+- Crucintarsio: pulsante "Orizzontali | Verticali" che mette le definizioni su due colonne, le
+  orizzontali nella prima e le verticali nella seconda (la riga "VERTICALI" parte in cima alla
+  seconda colonna; nel .docx è un salto di colonna). Ripremendolo il testo torna a scorrere.
 - Opzionale: elenco definizioni precompilato dai numerini della griglia.
 
 ## Salvataggio

@@ -67,7 +67,7 @@ export function documentoDocx(schema: Schema): Document {
     children: [new TextRun({ text: '', size: 2 })],
   });
 
-  const definizioni = paragrafiDa(schema.definizioni.contenuto);
+  const definizioni = paragrafiDa(schema.definizioni.contenuto, schema.definizioni.colonne);
   const sezioni: ISectionOptions[] = [{ properties: { page: pagina }, children: [...schemi, distanziatore, fineSezione] }];
   if (definizioni.length > 0) {
     sezioni.push({
